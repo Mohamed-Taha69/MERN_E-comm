@@ -1,14 +1,22 @@
 import apiClient from '../api/client';
 
+export interface UserData {
+  _id: string;
+  name: string;
+  email: string;
+  role: 'user' | 'admin';
+  token: string;
+}
+
 export interface UserAuthResponse {
   success: boolean;
-  data?: {
-    _id: string;
-    name: string;
-    email: string;
-    isAdmin: boolean;
-    token: string;
-  };
+  data?: UserData;
+  message?: string;
+}
+
+export interface UserProfileResponse {
+  success: boolean;
+  data?: Omit<UserData, 'token'>;
   message?: string;
 }
 
@@ -43,13 +51,31 @@ export const authService = {
     }
   },
 
+  getProfile: async (): Promise<UserProfileResponse> => {
+    try {
+      const response = await apiClient.get<UserProfileResponse>('/users/profile');
+      return response.data;
+    } catch (error: any) {
+      return {
+        success: false,
+        message: error.response?.data?.message || 'Failed to fetch user profile',
+      };
+    }
+  },
+
   logout: (): void => {
     localStorage.removeItem('userInfo');
   },
 
-  getCurrentUser: () => {
+  getCurrentUser: (): UserData | null => {
     const userInfo = localStorage.getItem('userInfo');
-    return userInfo ? JSON.parse(userInfo) : null;
+    if (!userInfo) return null;
+    try {
+      return JSON.parse(userInfo) as UserData;
+    } catch {
+      return null;
+    }
   }
 };
+
 export default authService;

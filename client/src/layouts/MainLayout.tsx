@@ -1,7 +1,16 @@
 import React from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const MainLayout: React.FC = () => {
+  const { user, logout, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
+
   return (
     <div className="flex flex-col min-h-screen">
       {/* Sticky Header */}
@@ -27,9 +36,24 @@ const MainLayout: React.FC = () => {
                 2
               </span>
             </Link>
-            <Link to="/login" className="btn-secondary px-5 py-2 text-sm">
-              Sign In
-            </Link>
+
+            {isAuthenticated && user ? (
+              <div className="flex items-center gap-5">
+                <Link to="/profile" className="font-medium hover:text-indigo-400 transition-colors flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-white text-[10px] font-black uppercase">
+                    {user.name.charAt(0)}
+                  </div>
+                  <span className="text-sm text-slate-300 font-semibold">{user.name}</span>
+                </Link>
+                <button onClick={handleLogout} className="btn-secondary px-4 py-1.5 text-xs cursor-pointer">
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <Link to="/login" className="btn-secondary px-5 py-2 text-sm">
+                Sign In
+              </Link>
+            )}
           </nav>
         </div>
       </header>
@@ -42,7 +66,7 @@ const MainLayout: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-white/8 bg-brand-secondary py-12 mt-16 text-center text-slate-400">
+      <footer className="border-t border-t-white/8 bg-brand-secondary py-12 mt-16 text-center text-slate-400">
         <div className="container mx-auto px-6">
           <div className="mb-4 font-bold text-xl gradient-text">
             GALAXY E-COMMERCE

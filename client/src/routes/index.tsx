@@ -6,6 +6,8 @@ import ProductDetails from '../pages/ProductDetails';
 import Cart from '../pages/Cart';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
+import Profile from '../pages/Profile';
+import ProtectedRoute from '../components/ProtectedRoute';
 
 export const router = createBrowserRouter([
   {
@@ -26,7 +28,19 @@ export const router = createBrowserRouter([
       },
       {
         path: 'cart',
-        element: <Cart />,
+        element: (
+          <ProtectedRoute>
+            <Cart />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'profile',
+        element: (
+          <ProtectedRoute>
+            <Profile />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'login',
@@ -39,9 +53,9 @@ export const router = createBrowserRouter([
       {
         path: '*',
         element: (
-          <div style={{ textAlign: 'center', padding: '5rem 0' }}>
-            <h2>Page Not Found</h2>
-            <p style={{ margin: '1rem 0', color: 'var(--text-secondary)' }}>
+          <div className="text-center py-20">
+            <h2 className="text-2xl font-bold mb-2">Page Not Found</h2>
+            <p className="text-slate-400">
               The page you are looking for does not exist.
             </p>
           </div>

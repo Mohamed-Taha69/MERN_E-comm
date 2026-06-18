@@ -1,19 +1,34 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [localError, setLocalError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const { login, error: authError } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLocalError('');
     setLoading(true);
-    setTimeout(() => {
+
+    try {
+      const success = await login(email, password);
+      if (success) {
+        navigate('/');
+      }
+    } catch (err: any) {
+      setLocalError('An unexpected error occurred. Please try again.');
+    } finally {
       setLoading(false);
-      alert(`Logged in successfully as: ${email}`);
-    }, 1000);
+    }
   };
+
+  const displayError = localError || authError;
 
   return (
     <div className="flex justify-center items-center py-16">
@@ -22,6 +37,12 @@ const Login: React.FC = () => {
           <h2 className="text-2xl md:text-3xl font-black mb-2 tracking-tight">Welcome Back</h2>
           <p className="text-slate-400 text-sm">Enter your credentials to access your account.</p>
         </div>
+
+        {displayError && (
+          <div className="bg-red-500/10 border border-red-500/25 text-red-400 px-4 py-3 rounded-lg text-xs font-semibold mb-6">
+            ⚠️ {displayError}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="flex flex-col gap-1.5 mb-5">
@@ -36,6 +57,7 @@ const Login: React.FC = () => {
               placeholder="name@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              disabled={loading}
             />
           </div>
 
@@ -56,6 +78,7 @@ const Login: React.FC = () => {
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              disabled={loading}
             />
           </div>
 

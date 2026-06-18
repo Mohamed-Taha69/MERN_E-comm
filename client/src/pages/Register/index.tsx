@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 const Register: React.FC = () => {
   const [name, setName] = useState('');
@@ -7,19 +8,35 @@ const Register: React.FC = () => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [localError, setLocalError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const { register, error: authError } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLocalError('');
+
     if (password !== confirmPassword) {
-      alert('Passwords do not match');
+      setLocalError('Passwords do not match');
       return;
     }
+
     setLoading(true);
-    setTimeout(() => {
+
+    try {
+      const success = await register(name, email, password);
+      if (success) {
+        navigate('/');
+      }
+    } catch (err: any) {
+      setLocalError('An unexpected error occurred. Please try again.');
+    } finally {
       setLoading(false);
-      alert(`Account registered successfully for: ${name} (${email})`);
-    }, 1000);
+    }
   };
+
+  const displayError = localError || authError;
 
   return (
     <div className="flex justify-center items-center py-10">
@@ -28,6 +45,12 @@ const Register: React.FC = () => {
           <h2 className="text-2xl md:text-3xl font-black mb-2 tracking-tight">Create Account</h2>
           <p className="text-slate-400 text-sm">Sign up to start configuring your cart and tracking orders.</p>
         </div>
+
+        {displayError && (
+          <div className="bg-red-500/10 border border-red-500/25 text-red-400 px-4 py-3 rounded-lg text-xs font-semibold mb-6">
+            ⚠️ {displayError}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="flex flex-col gap-1.5 mb-5">
@@ -42,6 +65,7 @@ const Register: React.FC = () => {
               placeholder="John Doe"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              disabled={loading}
             />
           </div>
 
@@ -57,6 +81,7 @@ const Register: React.FC = () => {
               placeholder="name@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              disabled={loading}
             />
           </div>
 
@@ -72,6 +97,7 @@ const Register: React.FC = () => {
               placeholder="Min. 8 characters"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              disabled={loading}
             />
           </div>
 
@@ -87,6 +113,7 @@ const Register: React.FC = () => {
               placeholder="••••••••"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
+              disabled={loading}
             />
           </div>
 
