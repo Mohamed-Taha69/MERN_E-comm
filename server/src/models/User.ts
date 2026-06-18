@@ -5,7 +5,7 @@ export interface IUser extends mongoose.Document {
   name: string;
   email: string;
   password: string;
-  isAdmin: boolean;
+  role: 'user' | 'admin';
   matchPassword(enteredPassword: string): Promise<boolean>;
   createdAt: Date;
   updatedAt: Date;
@@ -26,10 +26,11 @@ const userSchema = new mongoose.Schema<IUser>(
       type: String,
       required: true,
     },
-    isAdmin: {
-      type: Boolean,
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
       required: true,
-      default: false,
     },
   },
   {

@@ -1,12 +1,13 @@
 import { Request, Response } from 'express';
 import User from '../models/User';
 import { generateToken } from '../utils/generateToken';
+import type { AuthRequest } from '../middleware/authMiddleware';
 
 // @desc    Register a new user
 // @route   POST /api/users/register
 // @access  Public
 export const registerUser = async (req: Request, res: Response): Promise<void> => {
-  const { name, email, password } = req.body;
+  const { name, email, password, role } = req.body;
 
   try {
     const userExists = await User.findOne({ email });
@@ -20,6 +21,7 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
       name,
       email,
       password,
+      role: role || 'user',
     });
 
     if (user) {
@@ -29,7 +31,7 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
           _id: user._id,
           name: user.name,
           email: user.email,
-          isAdmin: user.isAdmin,
+          role: user.role,
           token: generateToken(user._id.toString()),
         },
       });
@@ -57,12 +59,43 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
           _id: user._id,
           name: user.name,
           email: user.email,
-          isAdmin: user.isAdmin,
+          role: user.role,
           token: generateToken(user._id.toString()),
         },
       });
     } else {
       res.status(401).json({ success: false, message: 'Invalid email or password' });
+    }
+  } catch (error) {
+    res.status(500).json({ success: false, message: (error as Error).message });
+  }
+};
+
+// @desc    Get user profile
+// @route   GET /api/users/profile
+// @access  Private
+export const getProfile = async (req: AuthRequest, res: Response): Promise<void> => {
+  try {
+    // req.user is populated by the protect middleware
+    if (!req.user) {
+      res.status(401).json({ success: false, message: 'Not authorized, user data missing' });
+      return;
+    }
+
+    const user = await User.findById(req.user._id);
+
+    if (user) {
+      res.status(200).json({
+        success: true,
+        data: {
+          _id: user._id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        },
+      });
+    } else {
+      res.status(404).json({ success: false, message: 'User not found' });
     }
   } catch (error) {
     res.status(500).json({ success: false, message: (error as Error).message });
