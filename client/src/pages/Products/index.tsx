@@ -40,28 +40,28 @@ const Products: React.FC = () => {
 
   return (
     <div>
-      <div style={{ marginBottom: '3rem' }}>
-        <h1 style={{ fontSize: '2.5rem', fontWeight: 700, marginBottom: '0.5rem' }}>Discover Products</h1>
-        <p style={{ color: 'var(--text-secondary)' }}>Browse through our catalogue of innovative tech products.</p>
+      <div className="mb-12">
+        <h1 className="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight">Discover Products</h1>
+        <p className="text-slate-400">Browse through our catalogue of innovative tech products.</p>
       </div>
 
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '5rem 0' }}>
-          <div className="gradient-text" style={{ fontSize: '1.5rem', fontWeight: 600 }}>Loading catalogue...</div>
+        <div className="text-center py-20">
+          <div className="gradient-text text-xl font-bold animate-pulse">Loading catalogue...</div>
         </div>
       ) : error ? (
-        <div className="glass-card" style={{ padding: '3rem', textAlign: 'center' }}>
-          <h3 style={{ color: '#ef4444', marginBottom: '0.5rem' }}>Unable to retrieve products</h3>
-          <p style={{ color: 'var(--text-secondary)' }}>{error}</p>
+        <div className="glass-card p-12 text-center rounded-2xl max-w-lg mx-auto">
+          <h3 className="text-red-400 text-lg font-bold mb-2">Unable to retrieve products</h3>
+          <p className="text-slate-400 text-sm">{error}</p>
         </div>
       ) : (
         /* Filter and Search Layout */
-        <div style={{ display: 'grid', gridTemplateColumns: '250px 1fr', gap: '2.5rem', alignItems: 'start' }}>
+        <div className="flex flex-col lg:flex-row gap-10 items-start">
           
           {/* Sidebar Filters */}
-          <aside className="glass-card" style={{ padding: '1.5rem', position: 'sticky', top: '90px' }}>
-            <div style={{ marginBottom: '1.5rem' }}>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '1rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
+          <aside className="glass-card p-6 w-full lg:w-[260px] lg:sticky lg:top-[90px] rounded-2xl">
+            <div className="mb-6">
+              <h3 className="text-sm font-bold tracking-wider text-slate-300 uppercase mb-3 pb-2 border-b border-white/8">
                 Search
               </h3>
               <input 
@@ -69,43 +69,24 @@ const Products: React.FC = () => {
                 placeholder="Search gear..." 
                 value={search} 
                 onChange={(e) => setSearch(e.target.value)} 
-                className="form-control"
-                style={{ width: '100%', padding: '0.6rem 0.8rem', fontSize: '0.9rem' }}
+                className="form-control w-full text-sm py-2.5 px-3.5"
               />
             </div>
 
             <div>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: '1rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.5rem' }}>
+              <h3 className="text-sm font-bold tracking-wider text-slate-300 uppercase mb-3 pb-2 border-b border-white/8">
                 Categories
               </h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              <div className="flex flex-col gap-1.5">
                 {categories.map((category) => (
                   <button
                     key={category}
                     onClick={() => setSelectedCategory(category)}
-                    style={{
-                      textAlign: 'left',
-                      padding: '0.5rem 0.75rem',
-                      borderRadius: 'var(--radius-sm)',
-                      background: selectedCategory === category ? 'rgba(99, 102, 241, 0.1)' : 'transparent',
-                      color: selectedCategory === category ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                      fontWeight: selectedCategory === category ? 600 : 400,
-                      cursor: 'pointer',
-                      transition: 'var(--transition-fast)',
-                      textTransform: 'capitalize'
-                    }}
-                    onMouseOver={(e) => {
-                      if (selectedCategory !== category) {
-                        e.currentTarget.style.background = 'rgba(255,255,255,0.02)';
-                        e.currentTarget.style.color = 'var(--text-primary)';
-                      }
-                    }}
-                    onMouseOut={(e) => {
-                      if (selectedCategory !== category) {
-                        e.currentTarget.style.background = 'transparent';
-                        e.currentTarget.style.color = 'var(--text-secondary)';
-                      }
-                    }}
+                    className={`text-left px-3.5 py-2 rounded-lg text-sm transition-all duration-200 capitalize cursor-pointer ${
+                      selectedCategory === category
+                        ? 'bg-indigo-500/10 text-indigo-400 font-semibold'
+                        : 'text-slate-400 hover:bg-white/5 hover:text-slate-100'
+                    }`}
                   >
                     {category}
                   </button>
@@ -115,18 +96,14 @@ const Products: React.FC = () => {
           </aside>
 
           {/* Product Grid */}
-          <section>
+          <section className="flex-grow w-full">
             {filteredProducts.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '5rem 0', color: 'var(--text-secondary)' }}>
-                <h3>No products found</h3>
-                <p>Try refining your search terms or category filter.</p>
+              <div className="text-center py-20 text-slate-400 glass-card rounded-2xl p-12">
+                <h3 className="text-lg font-semibold mb-1">No products found</h3>
+                <p className="text-sm">Try refining your search terms or category filter.</p>
               </div>
             ) : (
-              <div style={{ 
-                display: 'grid', 
-                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', 
-                gap: '2rem' 
-              }}>
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
                 {filteredProducts.map((product) => (
                   <ProductCard key={product._id} product={product} />
                 ))}

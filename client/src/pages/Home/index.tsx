@@ -33,53 +33,23 @@ const Home: React.FC = () => {
   return (
     <div>
       {/* Hero Section */}
-      <section style={{ 
-        padding: '5rem 0', 
-        textAlign: 'center', 
-        background: 'radial-gradient(circle at center, rgba(99, 102, 241, 0.15) 0%, transparent 70%)',
-        borderRadius: '24px',
-        marginBottom: '4rem',
-        border: '1px solid rgba(255, 255, 255, 0.03)'
-      }}>
-        <div style={{ maxWidth: '800px', margin: '0 auto', padding: '0 1.5rem' }}>
-          <span style={{
-            background: 'rgba(99, 102, 241, 0.1)',
-            border: '1px solid rgba(99, 102, 241, 0.2)',
-            color: 'var(--accent-primary)',
-            padding: '0.4rem 1rem',
-            borderRadius: '100px',
-            fontSize: '0.85rem',
-            fontWeight: 600,
-            letterSpacing: '1px',
-            textTransform: 'uppercase',
-            marginBottom: '1.5rem',
-            display: 'inline-block'
-          }}>
+      <section className="py-20 text-center rounded-3xl mb-16 border border-white/[0.03] bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.12)_0%,transparent_70%)]">
+        <div className="max-w-3xl mx-auto px-6">
+          <span className="bg-indigo-500/10 border border-indigo-500/25 text-indigo-400 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase mb-6 inline-block">
             Next Generation E-Commerce
           </span>
-          <h1 style={{ 
-            fontSize: '3.5rem', 
-            fontWeight: 800, 
-            lineHeight: 1.2, 
-            marginBottom: '1.5rem',
-            letterSpacing: '-1px'
-          }}>
+          <h1 className="text-4xl md:text-6xl font-black mb-6 leading-tight tracking-tight">
             Discover Premium <br/>
             <span className="gradient-text">Future-Ready Tech</span>
           </h1>
-          <p style={{ 
-            fontSize: '1.2rem', 
-            color: 'var(--text-secondary)', 
-            marginBottom: '2.5rem',
-            lineHeight: 1.6
-          }}>
+          <p className="text-base md:text-xl text-slate-400 mb-10 leading-relaxed max-w-2xl mx-auto">
             Welcome to Galaxy. Elevate your everyday setup with our meticulously curated collection of high-performance gear and smart accessories.
           </p>
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-            <Link to="/products" className="btn-primary">
+          <div className="flex flex-wrap gap-4 justify-center">
+            <Link to="/products" className="btn-primary px-8 py-3.5">
               Shop Collection
             </Link>
-            <a href="#featured" className="btn-secondary">
+            <a href="#featured" className="btn-secondary px-8 py-3.5">
               View Featured
             </a>
           </div>
@@ -88,36 +58,32 @@ const Home: React.FC = () => {
 
       {/* Featured Products */}
       <section id="featured">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '2rem' }}>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-10 gap-4">
           <div>
-            <h2 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '0.5rem' }}>Featured Gear</h2>
-            <p style={{ color: 'var(--text-secondary)' }}>Our most popular performance-tested products.</p>
+            <h2 className="text-3xl font-extrabold mb-2 tracking-tight">Featured Gear</h2>
+            <p className="text-slate-400">Our most popular performance-tested products.</p>
           </div>
-          <Link to="/products" style={{ color: 'var(--accent-primary)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+          <Link to="/products" className="text-indigo-400 font-semibold flex items-center gap-1 hover:text-indigo-300 transition-colors">
             See All Products &rarr;
           </Link>
         </div>
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '4rem 0' }}>
-            <div className="gradient-text" style={{ fontSize: '1.5rem', fontWeight: 600 }}>Loading featured gear...</div>
+          <div className="text-center py-20">
+            <div className="gradient-text text-xl font-bold animate-pulse">Loading featured gear...</div>
           </div>
         ) : error ? (
-          <div className="glass-card" style={{ padding: '3rem', textAlign: 'center' }}>
-            <h3 style={{ color: '#ef4444', marginBottom: '0.5rem' }}>Unable to retrieve products</h3>
-            <p style={{ color: 'var(--text-secondary)' }}>{error}</p>
+          <div className="glass-card p-12 text-center rounded-2xl max-w-lg mx-auto">
+            <h3 className="text-red-400 text-lg font-bold mb-2">Unable to retrieve products</h3>
+            <p className="text-slate-400 text-sm">{error}</p>
           </div>
         ) : featuredProducts.length === 0 ? (
-          <div className="glass-card" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
-            <h3>No products found</h3>
-            <p>Seed the database or check back later.</p>
+          <div className="glass-card p-12 text-center rounded-2xl text-slate-400">
+            <h3 className="text-lg font-semibold">No products found</h3>
+            <p className="text-sm">Seed the database or check back later.</p>
           </div>
         ) : (
-          <div style={{ 
-            display: 'grid', 
-            gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', 
-            gap: '2rem' 
-          }}>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {featuredProducts.map((product) => (
               <ProductCard key={product._id} product={product} />
             ))}

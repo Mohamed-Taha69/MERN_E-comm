@@ -56,60 +56,64 @@ const Cart: React.FC = () => {
 
   return (
     <div>
-      <div style={{ marginBottom: '3rem' }}>
-        <h1 style={{ fontSize: '2.5rem', fontWeight: 700, marginBottom: '0.5rem' }}>Your Cart</h1>
-        <p style={{ color: 'var(--text-secondary)' }}>Review your items and complete your purchase.</p>
+      <div className="mb-12">
+        <h1 className="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight">Your Cart</h1>
+        <p className="text-slate-400">Review your items and complete your purchase.</p>
       </div>
 
       {items.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '5rem 0' }} className="glass-card">
-          <h2 style={{ marginBottom: '1rem' }}>Your cart is empty</h2>
-          <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem' }}>Looks like you haven't added any products to your cart yet.</p>
-          <Link to="/products" className="btn-primary">Start Shopping</Link>
+        <div className="glass-card p-16 text-center rounded-2xl max-w-lg mx-auto">
+          <h2 className="text-xl font-bold mb-3">Your cart is empty</h2>
+          <p className="text-slate-400 mb-8">Looks like you haven't added any products to your cart yet.</p>
+          <Link to="/products" className="btn-primary px-6 py-3">Start Shopping</Link>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 380px', gap: '3rem', alignItems: 'start' }}>
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-10 items-start">
           
           {/* Cart Items List */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <div className="flex flex-col gap-6">
             {items.map((item) => (
-              <div key={item.id} className="glass-card" style={{ display: 'flex', gap: '1.5rem', padding: '1.5rem', alignItems: 'center' }}>
+              <div key={item.id} className="glass-card flex flex-col sm:flex-row gap-6 p-6 items-center rounded-2xl">
                 <img 
                   src={item.image} 
                   alt={item.name} 
-                  style={{ width: '100px', height: '100px', objectFit: 'cover', borderRadius: '8px' }} 
+                  className="w-24 h-24 object-cover rounded-xl shadow-md"
                 />
-                <div style={{ flex: 1 }}>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--accent-primary)', fontWeight: 600 }}>{item.category}</span>
-                  <h3 style={{ fontSize: '1.2rem', fontWeight: 600, margin: '0.2rem 0 0.5rem 0' }}>
+                <div className="flex-grow text-center sm:text-left">
+                  <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider block mb-1">
+                    {item.category}
+                  </span>
+                  <h3 className="text-lg font-bold mb-3 hover:text-indigo-400 transition-colors">
                     <Link to={`/products/${item.id}`}>{item.name}</Link>
                   </h3>
                   <button 
                     onClick={() => removeItem(item.id)}
-                    style={{ color: '#ef4444', fontSize: '0.85rem', fontWeight: 500, cursor: 'pointer' }}
+                    className="text-red-400 text-xs font-bold hover:text-red-300 transition-colors cursor-pointer"
                   >
                     Remove
                   </button>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)' }}>
+                
+                <div className="flex items-center border border-white/8 rounded-lg overflow-hidden bg-white/[0.01]">
                   <button 
                     onClick={() => updateQty(item.id, -1)}
-                    style={{ padding: '0.4rem 0.8rem', cursor: 'pointer' }}
+                    className="px-3 py-1.5 bg-white/[0.02] hover:bg-white/[0.08] active:bg-white/[0.02] transition-colors cursor-pointer"
                   >
                     -
                   </button>
-                  <span style={{ padding: '0.4rem 1rem', fontWeight: 600, minWidth: '36px', textAlign: 'center' }}>
+                  <span className="px-3.5 py-1.5 font-bold min-w-[36px] text-center text-sm">
                     {item.quantity}
                   </span>
                   <button 
                     onClick={() => updateQty(item.id, 1)}
-                    style={{ padding: '0.4rem 0.8rem', cursor: 'pointer' }}
+                    className="px-3 py-1.5 bg-white/[0.02] hover:bg-white/[0.08] active:bg-white/[0.02] transition-colors cursor-pointer"
                   >
                     +
                   </button>
                 </div>
-                <div style={{ textAlign: 'right', minWidth: '100px' }}>
-                  <span style={{ fontSize: '1.25rem', fontWeight: 700 }}>
+                
+                <div className="text-right min-w-[100px]">
+                  <span className="text-xl font-extrabold text-slate-100">
                     ${item.price * item.quantity}
                   </span>
                 </div>
@@ -118,28 +122,28 @@ const Cart: React.FC = () => {
           </div>
 
           {/* Cart Summary */}
-          <aside className="glass-card" style={{ padding: '2rem' }}>
-            <h3 style={{ fontSize: '1.4rem', fontWeight: 700, marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.75rem' }}>
+          <aside className="glass-card p-8 rounded-2xl w-full">
+            <h3 className="text-xl font-extrabold mb-6 pb-3 border-b border-white/8">
               Order Summary
             </h3>
             
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
+            <div className="flex flex-col gap-4 mb-8">
+              <div className="flex justify-between text-sm text-slate-400">
                 <span>Subtotal</span>
-                <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>${subtotal.toFixed(2)}</span>
+                <span className="text-slate-100 font-semibold">${subtotal.toFixed(2)}</span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
+              <div className="flex justify-between text-sm text-slate-400">
                 <span>Estimated Shipping</span>
-                <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
+                <span className="text-slate-100 font-semibold">
                   {shipping === 0 ? 'Free' : `$${shipping.toFixed(2)}`}
                 </span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
+              <div className="flex justify-between text-sm text-slate-400">
                 <span>Estimated Tax (8%)</span>
-                <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>${tax.toFixed(2)}</span>
+                <span className="text-slate-100 font-semibold">${tax.toFixed(2)}</span>
               </div>
-              <div style={{ height: '1px', background: 'var(--border-color)', margin: '0.5rem 0' }}></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.25rem', fontWeight: 700 }}>
+              <div className="h-px bg-white/8 my-2"></div>
+              <div className="flex justify-between text-lg font-black">
                 <span>Total</span>
                 <span className="gradient-text">${total.toFixed(2)}</span>
               </div>
@@ -147,8 +151,7 @@ const Cart: React.FC = () => {
 
             <button 
               onClick={() => alert('Proceeding to checkout with total $' + total.toFixed(2))}
-              className="btn-primary" 
-              style={{ width: '100%', padding: '1rem' }}
+              className="btn-primary w-full py-3.5 text-sm"
             >
               Proceed to Checkout
             </button>

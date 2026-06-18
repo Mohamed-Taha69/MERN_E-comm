@@ -3,49 +3,31 @@ import { Link, Outlet } from 'react-router-dom';
 
 const MainLayout: React.FC = () => {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <div className="flex flex-col min-h-screen">
       {/* Sticky Header */}
-      <header>
-        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '70px' }}>
-          <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 800, fontSize: '1.5rem' }}>
-            <span style={{ 
-              background: 'var(--accent-gradient)', 
-              borderRadius: '8px', 
-              width: '36px', 
-              height: '36px', 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'center',
-              color: '#fff',
-              fontSize: '1.2rem',
-              fontWeight: 900
-            }}>
+      <header className="sticky top-0 z-50 bg-brand-dark/85 backdrop-blur-md border-b border-white/8">
+        <div className="container mx-auto px-6 flex justify-between items-center h-[70px]">
+          <Link to="/" className="flex items-center gap-2 font-extrabold text-2xl">
+            <span className="bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg w-9 h-9 flex items-center justify-center text-white text-lg font-black shadow-md">
               G
             </span>
             <span className="gradient-text">GALAXY</span>
           </Link>
 
-          <nav style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-            <Link to="/" style={{ fontWeight: 500 }} className="nav-link">Home</Link>
-            <Link to="/products" style={{ fontWeight: 500 }} className="nav-link">Products</Link>
-            <Link to="/cart" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 500 }} className="nav-link">
+          <nav className="flex items-center gap-8">
+            <Link to="/" className="font-medium hover:text-indigo-400 transition-colors">
+              Home
+            </Link>
+            <Link to="/products" className="font-medium hover:text-indigo-400 transition-colors">
+              Products
+            </Link>
+            <Link to="/cart" className="flex items-center gap-1.5 font-medium hover:text-indigo-400 transition-colors">
               Cart
-              <span style={{
-                background: 'var(--accent-gradient)',
-                borderRadius: '50%',
-                width: '20px',
-                height: '20px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '0.75rem',
-                color: '#fff',
-                fontWeight: 700
-              }}>
+              <span className="bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full w-5 h-5 inline-flex items-center justify-center text-[10px] text-white font-bold">
                 2
               </span>
             </Link>
-            <Link to="/login" className="btn-secondary" style={{ padding: '0.5rem 1.2rem', fontSize: '0.9rem' }}>
+            <Link to="/login" className="btn-secondary px-5 py-2 text-sm">
               Sign In
             </Link>
           </nav>
@@ -53,20 +35,20 @@ const MainLayout: React.FC = () => {
       </header>
 
       {/* Main Content */}
-      <main style={{ flex: 1, padding: '2rem 0' }}>
-        <div className="container">
+      <main className="flex-grow py-8">
+        <div className="container mx-auto px-6">
           <Outlet />
         </div>
       </main>
 
       {/* Footer */}
-      <footer>
-        <div className="container">
-          <div style={{ marginBottom: '1.5rem', fontWeight: 700, fontSize: '1.2rem' }} className="gradient-text">
+      <footer className="border-t border-white/8 bg-brand-secondary py-12 mt-16 text-center text-slate-400">
+        <div className="container mx-auto px-6">
+          <div className="mb-4 font-bold text-xl gradient-text">
             GALAXY E-COMMERCE
           </div>
-          <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>
-            &copy; {new Date().getFullYear()} Galaxy. All rights reserved. Created with MERN Stack + TypeScript.
+          <p className="text-sm text-slate-500">
+            &copy; {new Date().getFullYear()} Galaxy. All rights reserved. Created with MERN Stack + TypeScript + Tailwind v4.
           </p>
         </div>
       </footer>
