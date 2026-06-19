@@ -47,6 +47,11 @@ const MainLayout: React.FC = () => {
                 Orders
               </Link>
             )}
+            {isAuthenticated && user?.role === 'admin' && (
+              <Link to="/admin" className="font-medium hover:text-indigo-400 transition-colors">
+                Admin
+              </Link>
+            )}
 
             {isAuthenticated && user ? (
               <div className="flex items-center gap-5">

@@ -20,10 +20,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const restoreSession = () => {
+    const restoreSession = async () => {
       const localUser = authService.getCurrentUser();
       if (localUser) {
         setUser(localUser);
+        try {
+          const result = await authService.getProfile();
+          if (result.success && result.data) {
+            const updatedUser = {
+              ...localUser,
+              name: result.data.name,
+              email: result.data.email,
+              role: result.data.role,
+            };
+            setUser(updatedUser);
+            localStorage.setItem('userInfo', JSON.stringify(updatedUser));
+          }
+        } catch (err) {
+          console.warn('Could not sync user profile on session restore', err);
+        }
       }
       setLoading(false);
     };
