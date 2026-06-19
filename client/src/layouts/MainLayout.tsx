@@ -42,6 +42,11 @@ const MainLayout: React.FC = () => {
                 {cartItemsCount}
               </span>
             </Link>
+            {isAuthenticated && (
+              <Link to="/orders" className="font-medium hover:text-indigo-400 transition-colors">
+                Orders
+              </Link>
+            )}
 
             {isAuthenticated && user ? (
               <div className="flex items-center gap-5">

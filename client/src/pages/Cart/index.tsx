@@ -1,9 +1,10 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 
 const Cart: React.FC = () => {
   const { cart, loading, error, updateQuantity, removeFromCart, clearCart } = useCart();
+  const navigate = useNavigate();
 
   const items = cart?.items || [];
 
@@ -159,9 +160,9 @@ const Cart: React.FC = () => {
             </div>
 
             <button 
-              onClick={() => alert('Proceeding to checkout with total $' + total.toFixed(2))}
+              onClick={() => navigate('/checkout')}
               disabled={loading || items.length === 0}
-              className="btn-primary w-full py-3.5 text-sm disabled:opacity-50"
+              className="btn-primary w-full py-3.5 text-sm disabled:opacity-50 cursor-pointer"
             >
               {loading ? 'Processing...' : 'Proceed to Checkout'}
             </button>
