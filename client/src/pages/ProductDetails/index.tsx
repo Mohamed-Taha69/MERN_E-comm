@@ -1,15 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import apiClient from '../../api/client';
 import type { Product } from '../../types/product';
+import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
 
 const ProductDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { addToCart } = useCart();
+  const { isAuthenticated } = useAuth();
+
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  const [localLoading, setLocalLoading] = useState(false);
 
   useEffect(() => {
     const fetchProductDetails = async () => {
@@ -31,9 +38,21 @@ const ProductDetails: React.FC = () => {
     fetchProductDetails();
   }, [id]);
 
-  const handleAddToCart = () => {
-    setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
+  const handleAddToCart = async () => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    if (!product) return;
+
+    setLocalLoading(true);
+    const success = await addToCart(product._id, qty);
+    setLocalLoading(false);
+
+    if (success) {
+      setAdded(true);
+      setTimeout(() => setAdded(false), 2000);
+    }
   };
 
   if (loading) {
@@ -81,7 +100,7 @@ const ProductDetails: React.FC = () => {
           <img 
             src={primaryImage} 
             alt={product.title} 
-            className="w-full rounded-2xl object-cover max-h-[500px] shadow-lg"
+            className="w-full rounded-2xl object-cover max-h-[500px] shadow-lg bg-black/10"
           />
         </div>
 
@@ -120,6 +139,7 @@ const ProductDetails: React.FC = () => {
             <div className="flex items-center border border-white/8 rounded-lg overflow-hidden bg-white/[0.01]">
               <button 
                 onClick={() => setQty(q => Math.max(1, q - 1))}
+                disabled={localLoading}
                 className="px-4 py-2.5 bg-white/[0.02] hover:bg-white/[0.08] active:bg-white/[0.02] transition-colors cursor-pointer"
               >
                 -
@@ -129,6 +149,7 @@ const ProductDetails: React.FC = () => {
               </span>
               <button 
                 onClick={() => setQty(q => q + 1)}
+                disabled={localLoading}
                 className="px-4 py-2.5 bg-white/[0.02] hover:bg-white/[0.08] active:bg-white/[0.02] transition-colors cursor-pointer"
               >
                 +
@@ -137,10 +158,10 @@ const ProductDetails: React.FC = () => {
 
             <button 
               onClick={handleAddToCart}
-              className="btn-primary flex-grow py-3"
-              disabled={product.stock === 0}
+              className="btn-primary flex-grow py-3 cursor-pointer"
+              disabled={product.stock === 0 || localLoading}
             >
-              {product.stock === 0 ? 'Out of Stock' : added ? '✓ Added to Cart' : 'Add to Cart'}
+              {product.stock === 0 ? 'Out of Stock' : added ? '✓ Added to Cart' : localLoading ? 'Adding...' : 'Add to Cart'}
             </button>
           </div>
 

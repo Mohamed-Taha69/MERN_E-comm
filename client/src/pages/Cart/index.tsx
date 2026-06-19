@@ -1,65 +1,56 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-
-interface CartItem {
-  id: string;
-  name: string;
-  price: number;
-  category: string;
-  image: string;
-  quantity: number;
-}
-
-const mockCartItems: CartItem[] = [
-  {
-    id: '1',
-    name: 'AeroSound Max Headphones',
-    price: 299,
-    category: 'Audio',
-    image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&auto=format&fit=crop&q=60',
-    quantity: 1
-  },
-  {
-    id: '3',
-    name: 'Lumina RGB Mechanical Keyboard',
-    price: 189,
-    category: 'Accessories',
-    image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=500&auto=format&fit=crop&q=60',
-    quantity: 1
-  }
-];
+import { useCart } from '../../context/CartContext';
 
 const Cart: React.FC = () => {
-  const [items, setItems] = useState<CartItem[]>(mockCartItems);
+  const { cart, loading, error, updateQuantity, removeFromCart, clearCart } = useCart();
 
-  const updateQty = (id: string, delta: number) => {
-    setItems((prevItems) =>
-      prevItems
-        .map((item) => {
-          if (item.id === id) {
-            const nextQty = item.quantity + delta;
-            return { ...item, quantity: Math.max(1, nextQty) };
-          }
-          return item;
-        })
-    );
+  const items = cart?.items || [];
+
+  const handleUpdateQty = async (productId: string, currentQty: number, delta: number) => {
+    const nextQty = currentQty + delta;
+    if (nextQty < 1) return;
+    await updateQuantity(productId, nextQty);
   };
 
-  const removeItem = (id: string) => {
-    setItems((prevItems) => prevItems.filter((item) => item.id !== id));
+  const handleRemoveItem = async (productId: string) => {
+    await removeFromCart(productId);
   };
 
-  const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const shipping = subtotal > 300 ? 0 : 15;
+  const handleClearCart = async () => {
+    if (window.confirm('Are you sure you want to clear your cart?')) {
+      await clearCart();
+    }
+  };
+
+  const subtotal = items.reduce((acc, item) => acc + (item.product?.price || 0) * item.quantity, 0);
+  const shipping = subtotal > 300 || subtotal === 0 ? 0 : 15;
   const tax = subtotal * 0.08;
   const total = subtotal + shipping + tax;
 
   return (
     <div>
-      <div className="mb-12">
-        <h1 className="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight">Your Cart</h1>
-        <p className="text-slate-400">Review your items and complete your purchase.</p>
+      <div className="mb-12 flex justify-between items-end flex-wrap gap-4">
+        <div>
+          <h1 className="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight">Your Cart</h1>
+          <p className="text-slate-400">Review your items and complete your purchase.</p>
+        </div>
+        {items.length > 0 && (
+          <button
+            onClick={handleClearCart}
+            disabled={loading}
+            className="text-red-400 text-sm font-bold hover:text-red-300 disabled:opacity-50 transition-colors cursor-pointer border border-red-400/20 px-4 py-2 rounded-xl bg-red-400/5 hover:bg-red-400/10"
+          >
+            Clear Cart
+          </button>
+        )}
       </div>
+
+      {error && (
+        <div className="glass-card border-red-500/20 p-4 mb-6 text-red-400 rounded-xl text-sm">
+          ⚠️ {error}
+        </div>
+      )}
 
       {items.length === 0 ? (
         <div className="glass-card p-16 text-center rounded-2xl max-w-lg mx-auto">
@@ -72,62 +63,80 @@ const Cart: React.FC = () => {
           
           {/* Cart Items List */}
           <div className="flex flex-col gap-6">
-            {items.map((item) => (
-              <div key={item.id} className="glass-card flex flex-col sm:flex-row gap-6 p-6 items-center rounded-2xl">
-                <img 
-                  src={item.image} 
-                  alt={item.name} 
-                  className="w-24 h-24 object-cover rounded-xl shadow-md"
-                />
-                <div className="flex-grow text-center sm:text-left">
-                  <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider block mb-1">
-                    {item.category}
-                  </span>
-                  <h3 className="text-lg font-bold mb-3 hover:text-indigo-400 transition-colors">
-                    <Link to={`/products/${item.id}`}>{item.name}</Link>
-                  </h3>
-                  <button 
-                    onClick={() => removeItem(item.id)}
-                    className="text-red-400 text-xs font-bold hover:text-red-300 transition-colors cursor-pointer"
-                  >
-                    Remove
-                  </button>
+            {items.map((item) => {
+              const product = item.product;
+              if (!product) return null; // Handle potential deleted product references gracefully
+
+              const primaryImage = product.images && product.images.length > 0
+                ? product.images[0]
+                : 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&auto=format&fit=crop&q=60';
+
+              return (
+                <div key={product._id} className="glass-card flex flex-col sm:flex-row gap-6 p-6 items-center rounded-2xl">
+                  <img 
+                    src={primaryImage} 
+                    alt={product.title} 
+                    className="w-24 h-24 object-cover rounded-xl shadow-md bg-black/10"
+                  />
+                  <div className="flex-grow text-center sm:text-left">
+                    <span className="text-xs font-bold text-indigo-400 uppercase tracking-wider block mb-1">
+                      {product.category}
+                    </span>
+                    <h3 className="text-lg font-bold mb-3 hover:text-indigo-400 transition-colors line-clamp-1">
+                      <Link to={`/products/${product._id}`}>{product.title}</Link>
+                    </h3>
+                    <button 
+                      onClick={() => handleRemoveItem(product._id)}
+                      disabled={loading}
+                      className="text-red-400 text-xs font-bold hover:text-red-300 disabled:opacity-50 transition-colors cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  
+                  <div className="flex items-center border border-white/8 rounded-lg overflow-hidden bg-white/[0.01]">
+                    <button 
+                      onClick={() => handleUpdateQty(product._id, item.quantity, -1)}
+                      disabled={loading || item.quantity <= 1}
+                      className="px-3 py-1.5 bg-white/[0.02] hover:bg-white/[0.08] active:bg-white/[0.02] disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
+                    >
+                      -
+                    </button>
+                    <span className="px-3.5 py-1.5 font-bold min-w-[36px] text-center text-sm">
+                      {item.quantity}
+                    </span>
+                    <button 
+                      onClick={() => handleUpdateQty(product._id, item.quantity, 1)}
+                      disabled={loading}
+                      className="px-3 py-1.5 bg-white/[0.02] hover:bg-white/[0.08] active:bg-white/[0.02] disabled:opacity-50 transition-colors cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
+                  
+                  <div className="text-right min-w-[100px]">
+                    <span className="text-xl font-extrabold text-slate-100">
+                      ${(product.price * item.quantity).toFixed(2)}
+                    </span>
+                  </div>
                 </div>
-                
-                <div className="flex items-center border border-white/8 rounded-lg overflow-hidden bg-white/[0.01]">
-                  <button 
-                    onClick={() => updateQty(item.id, -1)}
-                    className="px-3 py-1.5 bg-white/[0.02] hover:bg-white/[0.08] active:bg-white/[0.02] transition-colors cursor-pointer"
-                  >
-                    -
-                  </button>
-                  <span className="px-3.5 py-1.5 font-bold min-w-[36px] text-center text-sm">
-                    {item.quantity}
-                  </span>
-                  <button 
-                    onClick={() => updateQty(item.id, 1)}
-                    className="px-3 py-1.5 bg-white/[0.02] hover:bg-white/[0.08] active:bg-white/[0.02] transition-colors cursor-pointer"
-                  >
-                    +
-                  </button>
-                </div>
-                
-                <div className="text-right min-w-[100px]">
-                  <span className="text-xl font-extrabold text-slate-100">
-                    ${item.price * item.quantity}
-                  </span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Cart Summary */}
-          <aside className="glass-card p-8 rounded-2xl w-full">
+          <aside className="glass-card p-8 rounded-2xl w-full lg:sticky lg:top-[90px]">
             <h3 className="text-xl font-extrabold mb-6 pb-3 border-b border-white/8">
               Order Summary
             </h3>
             
             <div className="flex flex-col gap-4 mb-8">
+              <div className="flex justify-between text-sm text-slate-400">
+                <span>Total Items</span>
+                <span className="text-slate-100 font-semibold">
+                  {items.reduce((sum, item) => sum + item.quantity, 0)}
+                </span>
+              </div>
               <div className="flex justify-between text-sm text-slate-400">
                 <span>Subtotal</span>
                 <span className="text-slate-100 font-semibold">${subtotal.toFixed(2)}</span>
@@ -151,9 +160,10 @@ const Cart: React.FC = () => {
 
             <button 
               onClick={() => alert('Proceeding to checkout with total $' + total.toFixed(2))}
-              className="btn-primary w-full py-3.5 text-sm"
+              disabled={loading || items.length === 0}
+              className="btn-primary w-full py-3.5 text-sm disabled:opacity-50"
             >
-              Proceed to Checkout
+              {loading ? 'Processing...' : 'Proceed to Checkout'}
             </button>
           </aside>
 

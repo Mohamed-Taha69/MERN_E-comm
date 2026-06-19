@@ -1,15 +1,21 @@
 import React from 'react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 
 const MainLayout: React.FC = () => {
   const { user, logout, isAuthenticated } = useAuth();
+  const { cart } = useCart();
   const navigate = useNavigate();
 
   const handleLogout = () => {
     logout();
     navigate('/');
   };
+
+  const cartItemsCount = cart
+    ? cart.items.reduce((total, item) => total + item.quantity, 0)
+    : 0;
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -22,7 +28,7 @@ const MainLayout: React.FC = () => {
             </span>
             <span className="gradient-text">GALAXY</span>
           </Link>
-
+ 
           <nav className="flex items-center gap-8">
             <Link to="/" className="font-medium hover:text-indigo-400 transition-colors">
               Home
@@ -32,8 +38,8 @@ const MainLayout: React.FC = () => {
             </Link>
             <Link to="/cart" className="flex items-center gap-1.5 font-medium hover:text-indigo-400 transition-colors">
               Cart
-              <span className="bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full w-5 h-5 inline-flex items-center justify-center text-[10px] text-white font-bold">
-                2
+              <span className="bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full w-5 h-5 inline-flex items-center justify-center text-[10px] text-white font-bold animate-fade-in">
+                {cartItemsCount}
               </span>
             </Link>
 
