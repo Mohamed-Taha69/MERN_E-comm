@@ -10,7 +10,10 @@ const Cart: React.FC = () => {
 
   const handleUpdateQty = async (productId: string, currentQty: number, delta: number) => {
     const nextQty = currentQty + delta;
-    if (nextQty < 1) return;
+    if (nextQty < 1) {
+      await removeFromCart(productId);
+      return;
+    }
     await updateQuantity(productId, nextQty);
   };
 
@@ -98,7 +101,7 @@ const Cart: React.FC = () => {
                   <div className="flex items-center border border-white/8 rounded-lg overflow-hidden bg-white/[0.01]">
                     <button 
                       onClick={() => handleUpdateQty(product._id, item.quantity, -1)}
-                      disabled={loading || item.quantity <= 1}
+                      disabled={loading}
                       className="px-3 py-1.5 bg-white/[0.02] hover:bg-white/[0.08] active:bg-white/[0.02] disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
                     >
                       -
